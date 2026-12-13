@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b4d"><link rel="manifest" href="manifest.webmanifest">
+<title>Reiskosten Utibo</title>
+<style>
+:root{--navy:#172b4d;--blue:#2457a7;--bg:#f3f5f8;--card:#fff;--muted:#667085;--line:#e4e7ec;--green:#087443}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182230;padding-bottom:30px}
+header{background:var(--navy);color:white;padding:22px 18px 18px;padding-top:calc(18px + env(safe-area-inset-top))}
+header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d8e2f2;font-size:13px}
+main{max-width:680px;margin:auto;padding:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:0 0 13px;box-shadow:0 2px 9px #172b4d0d}
+h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#f7f9fc;border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:22px;margin-top:4px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:10px;padding:11px;font:inherit;background:white;color:#182230}
+button{border:0;border-radius:11px;padding:12px 14px;font-weight:650;font-size:14px;background:var(--blue);color:white;cursor:pointer}
+button.secondary{background:#eef2f8;color:#23395d}button.danger{background:#fff0f0;color:#b42318}button.small{padding:8px 10px;font-size:12px}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick button{background:#f1f5fb;color:#18365f;text-align:left;border:1px solid #dbe4f1;min-height:74px}.quick button b{display:block;font-size:14px}.quick button span{font-size:12px;color:#52647e;font-weight:400}
+.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.tabs button{white-space:nowrap}.tabs button.active{background:var(--navy);color:white}
+.entry{border-top:1px solid var(--line);padding:11px 0;display:flex;justify-content:space-between;gap:10px}.entry:first-child{border-top:0}.entry strong{font-size:14px}.entry small{display:block;color:var(--muted);margin-top:3px}
+.notice{background:#fff8e6;border:1px solid #f5d98b;color:#694b00;border-radius:11px;padding:11px;font-size:12px;line-height:1.45}
+.hidden{display:none!important}.right{text-align:right}.footer{font-size:11px;color:var(--muted);text-align:center;padding:12px}
+</style>
+</head>
+<body>
+<header><h1>Reiskosten Utibo</h1><p>Ritten, thuiswerkdagen en declaraties op één plek</p></header>
+<main>
+<div class="tabs">
+<button class="active" data-tab="registratie">Registreren</button><button class="secondary" data-tab="overzicht">Weekoverzicht</button><button class="secondary" data-tab="instellingen">Instellingen</button>
+</div>
+<section id="registratie">
+<div class="card">
+<h2>Deze week</h2><div class="summary"><div class="metric"><small>Gereden kilometers</small><strong id="weekKm">0 km</strong></div><div class="metric"><small>Indicatief totaal</small><strong id="weekTotal">€ 0,00</strong></div></div>
+<p class="muted" id="weekLabel"></p>
+</div>
+<div class="card">
+<h2>Snelle rit toevoegen</h2><div class="quick">
+<button onclick="quickTrip('Thuis → Utibo',231)"><b>🏠 Thuis → Utibo</b><span>231 km · € 53,13</span></button>
+<button onclick="quickTrip('Utibo → Thuis',231)"><b>🏢 Utibo → Thuis</b><span>231 km · € 53,13</span></button>
+<button onclick="quickTrip('Hotel → Utibo',14.5)"><b>🏨 Hotel → Utibo</b><span>14,5 km · € 3,34</span></button>
+<button onclick="quickTrip('Utibo → Hotel',14.5)"><b>🏢 Utibo → Hotel</b><span>14,5 km · € 3,34</span></button>
+</div>
+<p class="muted">Tik op een vaste rit. Je kunt datum en afstand aanpassen voordat je opslaat.</p>
+</div>
+<div class="card">
+<h2>Andere registratie</h2>
+<div class="row"><button class="secondary" onclick="showForm('custom')">＋ Losse rit</button><button class="secondary" onclick="showForm('home')">＋ Thuiswerkdag</button></div>
+<div class="row" style="margin-top:9px"><button class="secondary" onclick="showForm('hotel')">＋ Hotelnacht</button><button class="secondary" onclick="showForm('note')">＋ Overige notitie</button></div>
+</div>
+<div class="card hidden" id="formCard">
+<h2 id="formTitle">Registratie</h2>
+<input type="hidden" id="formType">
+<label>Datum</label><input type="date" id="date">
+<div id="tripFields">
+<label>Omschrijving / route</label><input id="route" placeholder="Bijv. Hotel → Utibo">
+<div class="row"><div><label>Afstand (enkele rit, km)</label><input type="number" id="distance" min="0" step="0.1" inputmode="decimal"></div><div><label>Tarief per km (€)</label><input type="number" id="rate" min="0" step="0.01" inputmode="decimal"></div></div>
+</div>
+<div id="homeFields" class="hidden"><label>Thuiswerkvergoeding (€)</label><input type="number" id="homeRate" step="0.01" inputmode="decimal"></div>
+<div id="hotelFields" class="hidden"><label>Aantal overnachtingen</label><input type="number" id="nights" min="1" value="1"></div>
+<div id="noteFields" class="hidden"><label>Notitie</label><input id="noteText" placeholder="Bijv. projectlocatie of toelichting"></div>
+<label>Toelichting (optioneel)</label><input id="memo" placeholder="Extra informatie">
+<div class="row" style="margin-top:14px"><button onclick="saveEntry()">Opslaan</button><button class="secondary" onclick="hideForm()">Annuleren</button></div>
+</div>
+<div class="card">
+<h2>Recente registraties</h2><div id="entries"><p class="muted">Nog geen registraties.</p></div>
+</div>
+</section>
+<section id="overzicht" class="hidden">
+<div class="card"><h2>Declaratieoverzicht</h2><label>Week van datum</label><input type="date" id="weekDate"><div class="summary" style="margin-top:12px"><div class="metric"><small>Kilometers</small><strong id="sumKm">0 km</strong></div><div class="metric"><small>Indicatief bedrag</small><strong id="sumTotal">€ 0,00</strong></div></div><div id="breakdown" style="margin-top:12px"></div>
+<div class="notice" style="margin:12px 0">Dit is een administratief overzicht, geen fiscale beoordeling. Of een thuiswerkvergoeding en reiskostenvergoeding op dezelfde dag samen onbelast mogen worden vergoed, hangt af van de fiscale regels en de regeling van je werkgever. Laat dit door Utibo/payroll bevestigen.</div>
+<button style="width:100%" onclick="copyReport()">Kopieer declaratie</button><button class="secondary" style="width:100%;margin-top:8px" onclick="exportCSV()">Exporteer CSV</button></div>
+</section>
+<section id="instellingen" class="hidden">
+<div class="card"><h2>Vergoedingen en vaste afstanden</h2>
+<label>Kilometervergoeding (€ per km)</label><input id="settingRate" type="number" step="0.01">
+<label>Thuiswerkvergoeding (€ per dag)</label><input id="settingHome" type="number" step="0.01">
+<p class="muted">€ 2,45 is het door jou gekozen maximale onbelaste thuiswerkbedrag voor 2026. Controleer het geldende bedrag en de werkgeversregeling bij wijziging van het kalenderjaar.</p>
+<label>Thuis ↔ Utibo (km enkele reis)</label><input id="settingHomeKm" type="number" step="0.1">
+<label>Hotel ↔ Utibo (km enkele reis)</label><input id="settingHotelKm" type="number" step="0.1">
+<button style="width:100%;margin-top:12px" onclick="saveSettings()">Instellingen opslaan</button>
+</div>
+<div class="card"><h2>Gegevens bewaren</h2><p class="muted">Registraties worden lokaal in deze browser op dit apparaat opgeslagen. Wis je browsergegevens niet als je je historie wilt behouden. Maak regelmatig een CSV-export als back-up.</p><button class="danger" onclick="clearAll()">Wis alle registraties</button></div>
+</section>
+<div class="footer">Reiskosten Utibo · Gegevens blijven op dit apparaat</div>
+</main>
+<script>
+const defaults={rate:0.23,home:2.45,homeKm:231,hotelKm:14.5};
+let settings={...defaults,...JSON.parse(localStorage.getItem('utibo_settings')||'{}')};
+let entries=JSON.parse(localStorage.getItem('utibo_entries')||'[]');
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n||0);
+const today=()=>new Date().toISOString().slice(0,10);
+function persist(){localStorage.setItem('utibo_entries',JSON.stringify(entries));render()}
+function weekStart(d){let x=new Date(d+'T12:00:00');let day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x.toISOString().slice(0,10)}
+function inWeek(date,ref){return weekStart(date)===weekStart(ref)}
+function amount(e){if(e.type==='trip')return e.km*e.rate;if(e.type==='home')return e.amount;if(e.type==='hotel'||e.type==='note')return 0;return 0}
+function quickTrip(name,km){$('formCard').classList.remove('hidden');$('formTitle').textContent='Vaste rit';$('formType').value='trip';$('date').value=today();$('route').value=name;$('distance').value=km;$('rate').value=settings.rate;toggleFields('trip')}
+function showForm(type){$('formCard').classList.remove('hidden');$('formTitle').textContent=({custom:'Losse rit',home:'Thuiswerkdag',hotel:'Hotelovernachting',note:'Overige notitie'})[type];$('formType').value=type;$('date').value=today();$('route').value='';$('distance').value='';$('rate').value=settings.rate;$('homeRate').value=settings.home;$('nights').value=1;$('noteText').value='';toggleFields(type);$('formCard').scrollIntoView({behavior:'smooth'})}
+function toggleFields(type){$('tripFields').classList.toggle('hidden',type!=='trip'&&type!=='custom');$('homeFields').classList.toggle('hidden',type!=='home');$('hotelFields').classList.toggle('hidden',type!=='hotel');$('noteFields').classList.toggle('hidden',type!=='note')}
+function hideForm(){$('formCard').classList.add('hidden')}
+function saveEntry(){let type=$('formType').value,date=$('date').value;if(!date){alert('Vul een datum in.');return}let e={id:Date.now(),type,date,memo:$('memo').value||''};if(type==='trip'){e.route=$('route').value||'Rit';e.km=Number($('distance').value);e.rate=Number($('rate').value);if(!(e.km>0)){alert('Vul een geldige afstand in.');return}}if(type==='home')e.amount=Number($('homeRate').value);if(type==='hotel')e.nights=Math.max(1,Number($('nights').value)||1);if(type==='note')e.note=$('noteText').value;entries.push(e);$('memo').value='';hideForm();persist()}
+function removeEntry(id){if(confirm('Deze registratie verwijderen?')){entries=entries.filter(e=>e.id!==id);persist()}}
+function render(){let wk=today();let current=entries.filter(e=>inWeek(e.date,wk));let km=current.filter(e=>e.type==='trip').reduce((s,e)=>s+e.km,0),total=current.reduce((s,e)=>s+amount(e),0);$('weekKm').textContent=km.toLocaleString('nl-NL')+' km';$('weekTotal').textContent=money(total);$('weekLabel').textContent='Week vanaf '+new Date(weekStart(wk)+'T12:00:00').toLocaleDateString('nl-NL');
+let sorted=[...entries].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);$('entries').innerHTML=sorted.length?sorted.slice(0,12).map(e=>`<div class="entry"><div><strong>${esc(e.route||({home:'Thuiswerkdag',hotel:'Hotelovernachting',note:'Notitie'}[e.type]))}</strong><small>${fmt(e.date)} · ${e.type==='trip'?e.km+' km':e.type==='hotel'?e.nights+' nacht(en)':e.type==='home'?'Thuiswerkvergoeding':esc(e.note||'')}</small>${e.memo?'<small>'+esc(e.memo)+'</small>':''}</div><div class="right"><strong>${money(amount(e))}</strong><br><button class="small danger" onclick="removeEntry(${e.id})">Verwijder</button></div></div>`).join(''):'<p class="muted">Nog geen registraties.</p>';
+renderReport()}
+function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('nl-NL')}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function reportItems(){let ref=$('weekDate').value||today();return entries.filter(e=>inWeek(e.date,ref)).sort((a,b)=>a.date.localeCompare(b.date))}
+function renderReport(){let list=reportItems(),km=list.filter(e=>e.type==='trip').reduce((s,e)=>s+e.km,0),total=list.reduce((s,e)=>s+amount(e),0);$('sumKm').textContent=km.toLocaleString('nl-NL')+' km';$('sumTotal').textContent=money(total);$('breakdown').innerHTML=list.length?list.map(e=>`<div class="entry"><div><strong>${esc(e.route||({home:'Thuiswerkdag',hotel:'Hotelovernachting',note:'Notitie'}[e.type]))}</strong><small>${fmt(e.date)} · ${e.type==='trip'?e.km+' km':e.type==='hotel'?e.nights+' nacht(en)':e.type==='home'?'Thuiswerkvergoeding':esc(e.note||'')}</small></div><strong>${money(amount(e))}</strong></div>`).join(''):'<p class="muted">Geen registraties in deze week.</p>'}
+function copyReport(){let list=reportItems(),ref=$('weekDate').value||today(),km=list.filter(e=>e.type==='trip').reduce((s,e)=>s+e.km,0),total=list.reduce((s,e)=>s+amount(e),0);let lines=['Reiskostendeclaratie week vanaf '+weekStart(ref),''];list.forEach(e=>lines.push(fmt(e.date)+' | '+(e.route||({home:'Thuiswerkdag',hotel:'Hotelovernachting',note:e.note||'Notitie'}[e.type]))+' | '+(e.type==='trip'?e.km+' km × '+money(e.rate):e.type==='hotel'?e.nights+' hotelnacht(en)':e.type==='home'?'Thuiswerkvergoeding':e.note||'')+' | '+money(amount(e))));lines.push('','Totaal kilometers: '+km+' km','Totaal indicatief: '+money(total));navigator.clipboard.writeText(lines.join('\n')).then(()=>alert('Declaratie gekopieerd.')).catch(()=>alert(lines.join('\n')))}
+function exportCSV(){let rows=[['Datum','Type','Omschrijving','Kilometers','Tarief','Bedrag','Hotelnachten','Toelichting']];entries.sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>rows.push([e.date,e.type,e.route||e.note||'',e.km||'',e.rate||'',amount(e),e.nights||'',e.memo||'']));let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='reiskosten-utibo.csv';a.click();URL.revokeObjectURL(url)}
+function saveSettings(){settings={rate:Number($('settingRate').value),home:Number($('settingHome').value),homeKm:Number($('settingHomeKm').value),hotelKm:Number($('settingHotelKm').value)};localStorage.setItem('utibo_settings',JSON.stringify(settings));alert('Instellingen opgeslagen.');render()}
+function clearAll(){if(confirm('Weet je zeker dat je alle registraties wilt wissen? Dit kan niet ongedaan worden gemaakt.')){entries=[];persist()}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('active',x===b);x.classList.toggle('secondary',x!==b)});['registratie','overzicht','instellingen'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='instellingen'){$('settingRate').value=settings.rate;$('settingHome').value=settings.home;$('settingHomeKm').value=settings.homeKm;$('settingHotelKm').value=settings.hotelKm}if(b.dataset.tab==='overzicht')renderReport()});
+$('weekDate').value=today();$('weekDate').addEventListener('change',renderReport);
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
