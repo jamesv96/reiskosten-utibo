@@ -2,7 +2,7 @@ const cloudURL='https://kkdfeivuuahfkjmnvohw.supabase.co';
 const cloudKey='sb_publishable_KcJOvyCVifu1H_x-gJBRXQ_28DKNlVG';
 let cloudSession=null, cloudBusy=false;
 const cloudMetaKey='utibo_cloud_baseline_v3';
-function cloudStatus(t){$('cloudStatus').textContent=t;}
+function cloudStatus(t){$('cloudStatus').textContent=t;if($('syncBadge'))$('syncBadge').textContent=t;}
 function snapshot(){return {entries,settings};}
 function canonical(x){return JSON.stringify(x, (k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);}
 async function fingerprint(x){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(x)));return Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('');}
