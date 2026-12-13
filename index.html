@@ -83,7 +83,7 @@ button.secondary{background:#eef2f8;color:#23395d}button.danger{background:#fff0
 </div>
 <div class="card"><h2>Gegevens bewaren</h2><p class="muted">Registraties worden lokaal in deze browser op dit apparaat opgeslagen. Wis je browsergegevens niet als je je historie wilt behouden. Maak regelmatig een JSON-back-up.</p><label>Back-up herstellen (vervangt huidige gegevens)</label><input type="file" accept=".json" onchange="restore(this)"><button class="danger" onclick="clearAll()">Wis alle registraties</button></div>
 </section>
-<div class="footer">Reiskosten Utibo · Gegevens blijven op dit apparaat</div>
+<div class="card" id="cloudCard"><h2>Synchronisatie</h2><p id="cloudStatus" class="muted">Niet verbonden</p><div id="cloudLogin"><label>E-mailadres</label><input id="cloudEmail" type="email" autocomplete="username"><label>Wachtwoord</label><input id="cloudPassword" type="password" autocomplete="current-password"><button onclick="cloudSignIn()">Inloggen</button></div><div id="cloudActions" hidden><button onclick="cloudSync()">Nu synchroniseren</button> <button onclick="cloudSignOut()">Uitloggen</button></div></div><div class="footer">Reiskosten Utibo · Lokale opslag · online synchronisatie na inloggen</div>
 </main>
 <script>
 const defaults={rate:0.23,home:2.45,homeKm:231,hotelKm:14.5,stayKm:257.1};
@@ -142,4 +142,4 @@ $('weekDate').addEventListener('change',renderDayCheck);
 
 syncHome();localStorage.setItem('utibo_entries',JSON.stringify(entries));render();
 </script>
-<script src="export.js"></script></body></html>
+<script src="export.js"></script><script src="sync.js"></script></body></html>
