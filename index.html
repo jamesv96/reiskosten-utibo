@@ -8,7 +8,7 @@
 :root{--navy:#172b4d;--blue:#2457a7;--bg:#f3f5f8;--card:#fff;--muted:#667085;--line:#e4e7ec;--green:#087443}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182230;padding-bottom:30px}
 header{background:var(--navy);color:white;padding:22px 18px 18px;padding-top:calc(18px + env(safe-area-inset-top))}
-header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d8e2f2;font-size:13px}
+header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#42645c;font-size:13px}
 main{max-width:680px;margin:auto;padding:14px}
 .card{background:var(--card);border-radius:16px;padding:16px;margin:0 0 13px;box-shadow:0 2px 9px #172b4d0d}
 h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}
@@ -25,7 +25,7 @@ button.secondary{background:#eef2f8;color:#23395d}button.danger{background:#fff0
 </style>
 </head>
 <body>
-<header><h1>Declaratie Utibo</h1><p>Ritten, thuiswerkdagen en declaraties op één plek</p></header>
+<header style="background:white;color:#42645c"><img src="logo.png" alt="Utibo" style="width:145px;max-width:45%;margin-bottom:12px"><h1>Declaratie Utibo</h1><p>Ritten, thuiswerkdagen en declaraties op één plek</p></header>
 <main>
 <div class="tabs">
 <button class="active" data-tab="registratie">Registreren</button><button class="secondary" data-tab="overzicht">Weekoverzicht</button><button class="secondary" data-tab="instellingen">Instellingen</button>
@@ -70,7 +70,7 @@ button.secondary{background:#eef2f8;color:#23395d}button.danger{background:#fff0
 <section id="overzicht" class="hidden">
 <div class="card"><h2>Declaratieoverzicht</h2><label>Week van datum</label><input type="date" id="weekDate"><div class="summary" style="margin-top:12px"><div class="metric"><small>Kilometers</small><strong id="sumKm">0 km</strong></div><div class="metric"><small>Indicatief bedrag</small><strong id="sumTotal">€ 0,00</strong></div></div><div id="dayCheck" style="margin-top:12px"></div><div id="breakdown" style="margin-top:12px"></div>
 <div class="notice" style="margin:12px 0">Dit is een administratief overzicht, geen fiscale beoordeling. Of een thuiswerkvergoeding en reiskostenvergoeding op dezelfde dag samen onbelast mogen worden vergoed, hangt af van de fiscale regels en de regeling van je werkgever. Laat dit door Utibo/payroll bevestigen.</div>
-<div id="declarationState" class="muted"></div><button style="width:100%;margin-top:8px" onclick="prepareDeclaration()">Declaratie voorbereiden</button><button class="secondary" style="width:100%;margin-top:8px" onclick="printDeclaration()">PDF maken / afdrukken</button><button class="secondary" style="width:100%;margin-top:8px" onclick="markDeclared()">Declaratiestatus wijzigen</button><button style="width:100%;margin-top:8px" id="copyFinal" onclick="copyReport()">Kopieer declaratie</button><button class="secondary" style="width:100%;margin-top:8px" id="exportFinal" onclick="exportCSV()">Download Excel + bonnen (ZIP)</button><button class="secondary" style="width:100%;margin-top:8px" onclick="backup()">Back-up alle gegevens (JSON)</button></div>
+<div id="declarationState" class="muted"></div><button style="width:100%;margin-top:8px" onclick="prepareDeclaration()">Declaratie voorbereiden</button><button class="secondary" style="width:100%;margin-top:8px" onclick="printDeclaration()">PDF downloaden</button><button class="secondary" style="width:100%;margin-top:8px" onclick="markDeclared()">Declaratiestatus wijzigen</button><button style="width:100%;margin-top:8px" id="copyFinal" onclick="copyReport()">Kopieer declaratie</button><button class="secondary" style="width:100%;margin-top:8px" id="exportFinal" onclick="exportCSV()">Download Excel + bonnen (ZIP)</button><button class="secondary" style="width:100%;margin-top:8px" onclick="backup()">Back-up alle gegevens (JSON)</button></div>
 </section>
 <section id="instellingen" class="hidden">
 <div class="card"><h2>Vergoedingen en vaste afstanden</h2>
@@ -83,7 +83,7 @@ button.secondary{background:#eef2f8;color:#23395d}button.danger{background:#fff0
 </div>
 <div class="card"><h2>Gegevens bewaren</h2><p class="muted">Registraties worden lokaal in deze browser op dit apparaat opgeslagen. Wis je browsergegevens niet als je je historie wilt behouden. Maak regelmatig een JSON-back-up.</p><label>Back-up herstellen (vervangt huidige gegevens)</label><input type="file" accept=".json" onchange="restore(this)"><button class="danger" onclick="clearAll()">Wis alle registraties</button></div>
 </section>
-<div class="card" id="cloudCard"><h2>Synchronisatie</h2><p id="cloudStatus" class="muted">Niet verbonden</p><div id="cloudLogin"><label>E-mailadres</label><input id="cloudEmail" type="email" autocomplete="username"><label>Wachtwoord</label><input id="cloudPassword" type="password" autocomplete="current-password"><button onclick="cloudSignIn()">Inloggen</button></div><div id="cloudActions" hidden><button onclick="cloudSync()">Nu synchroniseren</button> <button onclick="cloudSignOut()">Uitloggen</button></div></div><div class="footer">Declaratie Utibo 3.3 · Lokale opslag · online synchronisatie na inloggen</div>
+<div class="card" id="cloudCard"><h2>Synchronisatie</h2><p id="cloudStatus" class="muted">Niet verbonden</p><div id="cloudLogin"><label>E-mailadres</label><input id="cloudEmail" type="email" autocomplete="username"><label>Wachtwoord</label><input id="cloudPassword" type="password" autocomplete="current-password"><button onclick="cloudSignIn()">Inloggen</button></div><div id="cloudActions" hidden><button onclick="cloudSync()">Nu synchroniseren</button> <button onclick="cloudSignOut()">Uitloggen</button></div></div><div class="footer">Declaratie Utibo 3.4 · Lokale opslag · online synchronisatie na inloggen</div>
 </main>
 <script>
 const defaults={rate:0.23,home:2.45,homeKm:231,hotelKm:14.5,stayKm:257.1};
@@ -147,11 +147,11 @@ function missingDays(ref){return Array.from({length:5},(_,i)=>addDay(weekStart(r
 function syncHome(){const dates=new Set(entries.filter(e=>e.type==='daystatus'||e.autoHome).map(e=>e.date));for(const d of dates){const eligible=['Thuisgewerkt','Utibo en thuisgewerkt'].includes(dayStatus(d));const manual=entries.some(e=>e.date===d&&e.type==='home'&&!e.autoHome);let auto=entries.find(e=>e.date===d&&e.type==='home'&&e.autoHome);entries=entries.filter(e=>!(e.date===d&&e.type==='home'&&e.autoHome));if(eligible&&!manual)entries.push(auto||{id:Date.now()+Math.random(),date:d,type:'home',amount:settings.home,autoHome:true});}}
 function setDayStatus(d,v){entries=entries.filter(e=>!(e.type==='daystatus'&&e.date===d));entries.push({id:Date.now(),date:d,type:'daystatus',status:v});persist()}
 function requireComplete(){let m=missingDays($('weekDate').value||today());if(m.length){alert('Vul eerst alle werkdagen in: '+m.map(fmt).join(', '));return false}return true}
-function renderDayCheck(){let ref=$('weekDate').value||today(),m=missingDays(ref);$('dayCheck').innerHTML='<h2>Dagregistratie: '+(5-m.length)+' van 5 werkdagen</h2>'+Array.from({length:7},(_,i)=>{let d=addDay(weekStart(ref),i);return `<label>${new Date(d+'T12:00:00').toLocaleDateString('nl-NL',{weekday:'long'})} ${fmt(d)} (${i<5?'verplicht':'optioneel'}) ${entries.some(e=>e.date===d&&e.type==='daystatus'&&e.inferred)?'· automatisch (controleer)':''}</label><select onchange="setDayStatus('${d}',this.value)"><option value="">Niet ingevuld</option>${statuses.map(v=>`<option ${dayStatus(d)===v?'selected':''}>${v}</option>`).join('')}</select><small>Dagverloop: ${esc(dayFlow(d)||'—')}</small><button class="small secondary" onclick="editDayFlow('${d}')">Dagverloop corrigeren</button>`}).join('')+'<p class="muted">'+(m.length?'Vul alle vijf werkdagen in om de declaratie te downloaden of kopiëren.':'Alle verplichte werkdagen zijn ingevuld.')+'</p>';$('copyFinal').disabled=$('exportFinal').disabled=!!m.length;}
+function renderDayCheck(){let ref=$('weekDate').value||today(),m=missingDays(ref);$('dayCheck').innerHTML='<h2>Dagregistratie: '+(5-m.length)+' van 5 werkdagen</h2>'+Array.from({length:7},(_,i)=>{let d=addDay(weekStart(ref),i);if(i>=5&&!dayFlow(d)&&!entries.some(e=>e.date===d))return '';return `<div class="entry"><div><strong>${new Date(d+'T12:00:00').toLocaleDateString('nl-NL',{weekday:'long'})} ${fmt(d)}</strong><small>${esc(dayFlow(d)||'Niet ingevuld')}</small><button class="small secondary" onclick="editDayFlow('${d}')">Dagverloop corrigeren</button><details><summary>Werkstatus aanpassen</summary><select onchange="setDayStatus('${d}',this.value)"><option value="">Niet ingevuld</option>${statuses.map(v=>`<option ${dayStatus(d)===v?'selected':''}>${v}</option>`).join('')}</select></details></div></div>`}).join('')+'<p class="muted">'+(m.length?'Vul alle vijf werkdagen in.':'Alle verplichte werkdagen zijn ingevuld.')+'</p>';$('copyFinal').disabled=$('exportFinal').disabled=!!m.length;}
 const oldReport=renderReport;renderReport=function(){oldReport();renderDayCheck();if(typeof renderDeclaration==='function')renderDeclaration()};
 const oldCopy=copyReport;copyReport=function(){if(requireComplete())oldCopy()};
 $('weekDate').addEventListener('change',renderDayCheck);
 
 syncHome();localStorage.setItem('utibo_entries',JSON.stringify(entries));render();
 </script>
-<script src="declaration.js"></script><script src="export.js"></script><script src="sync.js"></script></body></html>
+<script src="declaration.js?v=34"></script><script src="pdf.js?v=34"></script><script src="export.js?v=34"></script><script src="sync.js"></script></body></html>
