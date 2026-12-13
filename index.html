@@ -22,6 +22,8 @@ button.secondary{background:#eef2f8;color:#23395d}button.danger{background:#fff0
 .entry{border-top:1px solid var(--line);padding:11px 0;display:flex;justify-content:space-between;gap:10px}.entry:first-child{border-top:0}.entry strong{font-size:14px}.entry small{display:block;color:var(--muted);margin-top:3px}
 .notice{background:#fff8e6;border:1px solid #f5d98b;color:#694b00;border-radius:11px;padding:11px;font-size:12px;line-height:1.45}
 .hidden{display:none!important}.right{text-align:right}.footer{font-size:11px;color:var(--muted);text-align:center;padding:12px}
+
+:root{--navy:#42645c;--blue:#42645c;--bg:#f1f5f3;--line:#dce5e0}button.secondary,.quick button{background:#e8efeb;color:#34554d;border-color:#dce5e0}header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header img{margin:0!important}header p{display:none}main{max-width:850px}.daycard{align-items:center;padding:16px 0}.daycard small{font-size:14px}.daycard .right{white-space:nowrap}dialog{border:0;border-radius:16px;width:min(650px,94vw);max-height:88dvh;padding:20px;color:#182230}dialog::backdrop{background:#18223088}.edititem{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.edititem .row{flex-wrap:wrap}.edititem button{flex:0 0 auto}.tabs{position:sticky;top:0;background:var(--bg);z-index:5;padding:8px 0}.tabs button{flex:1} @media(max-width:600px){body{padding-bottom:90px}.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:white;box-shadow:0 -2px 12px #0001;gap:3px}.tabs button{font-size:11px;padding:12px 4px;white-space:normal}.daycard{gap:6px}.daycard button{padding:8px}.row{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -68,7 +70,7 @@ button.secondary{background:#eef2f8;color:#23395d}button.danger{background:#fff0
 </div>
 </section>
 <section id="overzicht" class="hidden">
-<div class="card"><h2>Declaratieoverzicht</h2><label>Week van datum</label><input type="date" id="weekDate"><div class="summary" style="margin-top:12px"><div class="metric"><small>Kilometers</small><strong id="sumKm">0 km</strong></div><div class="metric"><small>Indicatief bedrag</small><strong id="sumTotal">€ 0,00</strong></div></div><div id="dayCheck" style="margin-top:12px"></div><div id="breakdown" style="margin-top:12px"></div>
+<div class="card"><h2 id="weekHeading">Declaratieoverzicht</h2><label>Week van datum</label><input type="date" id="weekDate"><div class="summary" style="margin-top:12px"><div class="metric"><small>Kilometers</small><strong id="sumKm">0 km</strong></div><div class="metric"><small>Indicatief bedrag</small><strong id="sumTotal">€ 0,00</strong></div></div><div id="dayCheck" style="margin-top:12px"></div><div id="breakdown" style="margin-top:12px"></div>
 <div class="notice" style="margin:12px 0">Dit is een administratief overzicht, geen fiscale beoordeling. Of een thuiswerkvergoeding en reiskostenvergoeding op dezelfde dag samen onbelast mogen worden vergoed, hangt af van de fiscale regels en de regeling van je werkgever. Laat dit door Utibo/payroll bevestigen.</div>
 <div id="declarationState" class="muted"></div><button style="width:100%;margin-top:8px" onclick="prepareDeclaration()">Declaratie voorbereiden</button><button class="secondary" style="width:100%;margin-top:8px" onclick="printDeclaration()">PDF downloaden</button><button class="secondary" style="width:100%;margin-top:8px" onclick="markDeclared()">Declaratiestatus wijzigen</button><button style="width:100%;margin-top:8px" id="copyFinal" onclick="copyReport()">Kopieer declaratie</button><button class="secondary" style="width:100%;margin-top:8px" id="exportFinal" onclick="exportCSV()">Download Excel + bonnen (ZIP)</button><button class="secondary" style="width:100%;margin-top:8px" onclick="backup()">Back-up alle gegevens (JSON)</button></div>
 </section>
@@ -83,7 +85,7 @@ button.secondary{background:#eef2f8;color:#23395d}button.danger{background:#fff0
 </div>
 <div class="card"><h2>Gegevens bewaren</h2><p class="muted">Registraties worden lokaal in deze browser op dit apparaat opgeslagen. Wis je browsergegevens niet als je je historie wilt behouden. Maak regelmatig een JSON-back-up.</p><label>Back-up herstellen (vervangt huidige gegevens)</label><input type="file" accept=".json" onchange="restore(this)"><button class="danger" onclick="clearAll()">Wis alle registraties</button></div>
 </section>
-<div class="card" id="cloudCard"><h2>Synchronisatie</h2><p id="cloudStatus" class="muted">Niet verbonden</p><div id="cloudLogin"><label>E-mailadres</label><input id="cloudEmail" type="email" autocomplete="username"><label>Wachtwoord</label><input id="cloudPassword" type="password" autocomplete="current-password"><button onclick="cloudSignIn()">Inloggen</button></div><div id="cloudActions" hidden><button onclick="cloudSync()">Nu synchroniseren</button> <button onclick="cloudSignOut()">Uitloggen</button></div></div><div class="footer">Declaratie Utibo 3.5 · Lokale opslag · online synchronisatie na inloggen</div>
+<div class="card" id="cloudCard"><h2>Synchronisatie</h2><p id="cloudStatus" class="muted">Niet verbonden</p><div id="cloudLogin"><label>E-mailadres</label><input id="cloudEmail" type="email" autocomplete="username"><label>Wachtwoord</label><input id="cloudPassword" type="password" autocomplete="current-password"><button onclick="cloudSignIn()">Inloggen</button></div><div id="cloudActions" hidden><button onclick="cloudSync()">Nu synchroniseren</button> <button onclick="cloudSignOut()">Uitloggen</button></div></div><div class="footer">Declaratie Utibo 4.0 · Lokale opslag · online synchronisatie na inloggen</div>
 </main>
 <script>
 const defaults={rate:0.23,home:2.45,homeKm:231,hotelKm:14.5,stayKm:257.1};
@@ -135,7 +137,7 @@ function dayStatus(d){return entries.find(e=>e.type==='daystatus'&&e.date===d)?.
 function dayFlow(d){
  const status=dayStatus(d), record=entries.find(e=>e.type==='daystatus'&&e.date===d);
  if(record?.flowOverride)return record.flowOverride;
- const events=entries.filter(e=>e.date===d&&(e.type==='trip'||(e.type==='home'&&!e.autoHome))).sort((a,b)=>a.id-b.id);
+ const events=entries.filter(e=>e.date===d&&(e.type==='trip'||(e.type==='home'&&!e.autoHome))).sort((a,b)=>a.type==='trip'&&b.type==='trip'&&a.order!=null&&b.order!=null?a.order-b.order:a.id-b.id);
  const hasHome=entries.some(e=>e.date===d&&e.type==='home')||['Thuisgewerkt','Utibo en thuisgewerkt'].includes(status);
  if(hasHome&&!events.some(e=>e.type==='home')){const first=events[0];if(!first||/^Thuis\s*→/.test(first.route||''))events.unshift({type:'home'});else events.push({type:'home'});}
  const parts=[];function add(v){if(v&&parts.at(-1)!==v)parts.push(v)}
@@ -156,4 +158,4 @@ $('weekDate').addEventListener('change',renderDayCheck);
 
 syncHome();localStorage.setItem('utibo_entries',JSON.stringify(entries));render();
 </script>
-<script src="declaration.js?v=35"></script><script src="pdf.js?v=35"></script><script src="export.js?v=35"></script><script src="sync.js"></script></body></html>
+<dialog id="dayEditor"><h2 id="editorTitle"></h2><label>Werkstatus</label><select id="editorStatus"></select><div id="editorTrips"></div><button type="button" class="secondary" onclick="addEditorTrip()">+ Rit toevoegen</button><label>Hotelovernachtingen (leeg = automatisch)</label><input id="editorNights" type="number" min="0" step="1"><label>Dagverloop (leeg = automatisch)</label><input id="editorFlow"><p class="muted">Ritten staan in volgorde. Bestaande kosten en bonnetjes blijven behouden.</p><div class="row"><button onclick="saveDayEditor()">Opslaan</button><button class="secondary" onclick="$('dayEditor').close()">Annuleren</button></div></dialog><script src="declaration.js?v=40"></script><script src="pdf.js?v=40"></script><script src="export.js?v=40"></script><script src="sync.js"></script><script src="day-editor.js?v=40"></script></body></html>
